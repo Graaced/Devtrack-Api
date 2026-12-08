@@ -1,0 +1,28 @@
+# Output di compilazione
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+publish/
+*.pubxml.user
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Risultati dei test e coverage
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+*.coverage
+
+# Variabili d'ambiente locali
+.env
+
+# File di sistema
+Thumbs.db
+Desktop.ini
+.DS_Store
