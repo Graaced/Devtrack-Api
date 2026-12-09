@@ -6,17 +6,17 @@ REST API for managing software projects and their tickets, built in C# with ASP.
 
 ## Tech stack
 
-- C# and .NET 10
+- C# and .NET 11
 - ASP.NET Core Web API with controllers
 - OpenAPI
 
 ## Getting started
 
-Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download). Visual Studio 2026 is recommended for development.
+Requirements: [.NET 11 SDK](https://dotnet.microsoft.com/download). Visual Studio 2026 is recommended for development.
 
 ```bash
-git clone https://github.com/<username>/devtrack-api.git
-cd devtrack-api
+git clone https://github.com/Graaced/Devtrack-Api.git
+cd Devtrack-Api
 dotnet run --project DevTrack.Api --launch-profile https
 ```
 
@@ -28,24 +28,24 @@ The API address and port are shown in the console at startup and configured in `
 
 | Method | URL | Description | Responses |
 | --- | --- | --- | --- |
-| `GET` | `/api/progetti` | List all projects | `200` |
-| `GET` | `/api/progetti/{id}` | Get a project by id | `200`, `404` |
-| `POST` | `/api/progetti` | Create a project | `201`, `400`, `409` if the code is already in use |
+| `GET` | `/api/projects` | List all projects | `200` |
+| `GET` | `/api/projects/{id}` | Get a project by id | `200`, `404` |
+| `POST` | `/api/projects` | Create a project | `201`, `400`, `409` if the code is already in use |
 
 Example request:
 
 ```http
-POST /api/progetti
+POST /api/projects
 Content-Type: application/json
 
-{ "codice": "MOB", "nome": "App mobile" }
+{ "code": "MOB", "name": "Mobile app" }
 ```
 
 ```http
 HTTP/1.1 201 Created
-Location: /api/Progetti/3
+Location: /api/Projects/3
 
-{ "id": 3, "codice": "MOB", "nome": "App mobile" }
+{ "id": 3, "code": "MOB", "name": "Mobile app" }
 ```
 
 Sample requests for every endpoint are in `DevTrack.Api/DevTrack.Api.http` and can be run directly from Visual Studio.

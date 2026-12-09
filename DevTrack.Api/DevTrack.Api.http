@@ -1,5 +1,26 @@
-@DevTrack.Api_HostAddress = http://localhost:5146
+@host = http://localhost:5146
 
-GET {{DevTrack.Api_HostAddress}}/openapi/v1.json
+GET {{host}}/openapi/v1.json
 Accept: application/json
 
+###
+
+GET {{host}}/api/projects
+
+###
+
+GET {{host}}/api/projects/99
+
+###
+
+POST {{host}}/api/projects
+Content-Type: application/json
+
+{ "code": "MOB", "name": "Mobile App"}
+
+###
+
+POST {{host}}/api/projects
+Content-Type: application/json
+
+{ "code": "MOB", "name": "Mobile App"}
