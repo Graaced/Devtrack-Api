@@ -1,26 +1,62 @@
 @host = http://localhost:5146
 
+### Get the OpenAPI document
 GET {{host}}/openapi/v1.json
 Accept: application/json
 
-###
-
+### Get all projects
 GET {{host}}/api/projects
 
-###
-
+### Get a project that does not exist
 GET {{host}}/api/projects/99
 
-###
-
+### Create a project
 POST {{host}}/api/projects
 Content-Type: application/json
 
-{ "code": "MOB", "name": "Mobile App"}
+{ "code": "MOB", "name": "Mobile App" }
 
-###
-
+### Create a project with a code already in use
 POST {{host}}/api/projects
 Content-Type: application/json
 
-{ "code": "MOB", "name": "Mobile App"}
+{ "code": "MOB", "name": "Mobile App" }
+
+### Update a project
+PUT {{host}}/api/projects/2
+Content-Type: application/json
+
+{ "code": "WEB", "name": "Customer portal" }
+
+### Update a project that does not exist
+PUT {{host}}/api/projects/99
+Content-Type: application/json
+
+{ "code": "WEB", "name": "Customer portal" }
+
+### Update a project with a code already in use
+PUT {{host}}/api/projects/2
+Content-Type: application/json
+
+{ "code": "API", "name": "Customer portal" }
+
+### Delete a project
+DELETE {{host}}/api/projects/2
+
+### Get a deleted project
+GET {{host}}/api/projects/2
+
+### Search projects by name
+GET {{host}}/api/projects?search=portal
+
+### Search projects by name, ignoring case
+GET {{host}}/api/projects?search=PORTAL
+
+### Search projects with no matches
+GET {{host}}/api/projects?search=xyz
+
+### Search projects without the search parameter
+GET {{host}}/api/projects
+
+### Search projects with an empty search parameter
+GET {{host}}/api/projects?search=
