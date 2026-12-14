@@ -17,7 +17,7 @@ Requirements: [.NET 11 SDK](https://dotnet.microsoft.com/download). Visual Studi
 ```bash
 git clone https://github.com/Graaced/Devtrack-Api.git
 cd Devtrack-Api
-dotnet run --project DevTrack.Api --launch-profile https
+dotnet run --project DevTrack.Api --launch-profile http
 ```
 
 Alternatively, open the `DevTrack` solution in Visual Studio and press F5.
@@ -29,8 +29,13 @@ The API address and port are shown in the console at startup and configured in `
 | Method | URL | Description | Responses |
 | --- | --- | --- | --- |
 | `GET` | `/api/projects` | List all projects | `200` |
+| `GET` | `/api/projects?search={text}` | List the projects whose name contains the text, ignoring case | `200`, with an empty list if nothing matches |
 | `GET` | `/api/projects/{id}` | Get a project by id | `200`, `404` |
 | `POST` | `/api/projects` | Create a project | `201`, `400`, `409` if the code is already in use |
+| `PUT` | `/api/projects/{id}` | Replace the code and name of a project | `204`, `400`, `404`, `409` if the code is already in use |
+| `DELETE` | `/api/projects/{id}` | Delete a project | `204`, `404` |
+
+Project codes are unique: they identify the project in ticket references such as `API-12`.
 
 Example request:
 
