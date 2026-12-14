@@ -61,8 +61,8 @@ namespace DevTrack.Api.Controllers
         }
 
         /// Replaces the code and name of a project, or returns 404 if it does not exist. PUT /api/projects/2
-        [HttpPut("{id:int}")] //"{id:int}" segna posto della route -> /api/projects/2
-        public IActionResult Update(int id, Project updatedProject) // IActionResult -> mi ritorna semplicemente lo status ( in questo caso 204)
+        [HttpPut("{id:int}")] 
+        public IActionResult Update(int id, Project updatedProject) 
         {
             Project? project = projects.FirstOrDefault(p => p.Id == id);
             if (project is null)

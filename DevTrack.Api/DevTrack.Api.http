@@ -34,6 +34,12 @@ Content-Type: application/json
 
 { "code": "WEB", "name": "Customer portal" }
 
+### Update a project with a code already in use
+PUT {{host}}/api/projects/2
+Content-Type: application/json
+
+{ "code": "API", "name": "Customer portal" }
+
 ### Delete a project
 DELETE {{host}}/api/projects/2
 
