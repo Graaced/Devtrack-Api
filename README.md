@@ -2,7 +2,7 @@
 
 REST API for managing software projects and their tickets, built in C# with ASP.NET Core.
 
-> Work in progress. The API currently manages projects with in-memory data, which is reset on every restart.
+> Work in progress. The API currently manages projects and lists their tickets with in-memory data, which is reset on every restart.
 
 ## Tech stack
 
@@ -34,8 +34,18 @@ The API address and port are shown in the console at startup and configured in `
 | `POST` | `/api/projects` | Create a project | `201`, `400`, `409` if the code is already in use |
 | `PUT` | `/api/projects/{id}` | Replace the code and name of a project | `204`, `400`, `404`, `409` if the code is already in use |
 | `DELETE` | `/api/projects/{id}` | Delete a project | `204`, `404` |
+| `GET` | `/api/projects/{id}/tickets` | List the tickets of a project | `200`, `404` if the project does not exist |
+| `GET` | `/api/projects/{id}/tickets?status={status}` | List the tickets of a project with the given status | `200`, with an empty list if nothing matches; `400` if the status is not valid; `404` if the project does not exist |
 
 Project codes are unique: they identify the project in ticket references such as `API-12`.
+
+Enums are exchanged as text in JSON:
+
+- ticket status: `Open`, `InProgress`, `InReview`, `Closed`
+- ticket type: `Bug`, `Feature`, `Task`
+- priority: `Low`, `Medium`, `High`, `Critical`
+
+The `status` filter ignores case (`open` works too).
 
 Example request:
 
