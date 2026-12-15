@@ -7,14 +7,16 @@ namespace DevTrack.Api.Controllers
     [Route("api/[controller]")]
     public class ProjectsController : ControllerBase
     {
-        /** Temporary project store, shared across all requests. */
+        /// Temporary project store, shared across all requests.
         private static readonly List<Project> projects =
         [
             new Project { Id = 1, Code = "API", Name = "Backend API" },
             new Project { Id = 2, Code = "WEB", Name = "Client portal" }
         ];
 
-       
+        /// Read-only access for other controllers, such as the project check in TicketsController.
+        internal static IReadOnlyList<Project> Projects => projects;
+
         /// Returns all projects, or only those whose name contains the search text. GET /api/projects?search=portal
         [HttpGet]
         public ActionResult<IEnumerable<Project>> GetAll(string? search)
