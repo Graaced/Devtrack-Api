@@ -61,6 +61,9 @@ GET {{host}}/api/projects
 ### Search projects with an empty search parameter
 GET {{host}}/api/projects?search=
 
+# Tickets: one request per case of docs/tickets-api-contract.md, section 2.
+# Requests marked "planned" describe the contract's expected response, which the current implementation does not return yet.
+
 ### Get the tickets of a project
 GET {{host}}/api/projects/1/tickets
 
@@ -81,3 +84,24 @@ GET {{host}}/api/projects/1/tickets?status=1
 
 ### Get the tickets of a project with a valid status and no matches
 GET {{host}}/api/projects/1/tickets?status=Closed
+
+### Planned: filter by priority, expected 200
+GET {{host}}/api/projects/1/tickets?priority=High
+
+### Planned: filter by status and priority together, expected 200
+GET {{host}}/api/projects/1/tickets?status=Open&priority=Medium
+
+### Planned: priority that does not exist, expected 400
+GET {{host}}/api/projects/1/tickets?priority=Urgent
+
+### Planned: first page of 2 tickets, expected 200 with totalCount 3
+GET {{host}}/api/projects/1/tickets?page=1&pageSize=2
+
+### Planned: page after the last one, expected 200 with empty items
+GET {{host}}/api/projects/1/tickets?page=5&pageSize=2
+
+### Planned: page lower than 1, expected 400
+GET {{host}}/api/projects/1/tickets?page=0
+
+### Planned: page size over 100, expected 400
+GET {{host}}/api/projects/1/tickets?pageSize=101
