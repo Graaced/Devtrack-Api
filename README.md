@@ -74,9 +74,11 @@ Sample requests for every endpoint are in `DevTrack.Api/DevTrack.Api.http` and c
 ```
 docs/                    API contracts
 DevTrack.Api/
-├── Controllers/         API endpoints
+├── Controllers/         API endpoints: HTTP only, no data or business logic
+├── Exceptions/          domain errors, such as a conflict with existing data
 ├── Middleware/          components that run on every request
 ├── Models/              domain classes
+├── Services/            business logic and data access behind interfaces (in-memory for now)
 ├── Properties/          launch profiles
 ├── DevTrack.Api.http    sample requests
 └── Program.cs           application setup and startup
