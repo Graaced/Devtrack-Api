@@ -37,6 +37,8 @@ The API address and port are shown in the console at startup and configured in `
 | `GET` | `/api/projects/{id}/tickets` | List the tickets of a project | `200`, `404` if the project does not exist |
 | `GET` | `/api/projects/{id}/tickets?status={status}` | List the tickets of a project with the given status | `200`, with an empty list if nothing matches; `400` if the status is not valid; `404` if the project does not exist |
 
+Every response includes an `X-Response-Time-Ms` header with the time the server took to produce it, in milliseconds. Requests slower than 500 ms are also logged as warnings.
+
 The full contract of the ticket endpoints, including the planned ones, is in [docs/tickets-api-contract.md](docs/tickets-api-contract.md).
 
 Project codes are unique: they identify the project in ticket references such as `API-12`.
@@ -73,6 +75,7 @@ Sample requests for every endpoint are in `DevTrack.Api/DevTrack.Api.http` and c
 docs/                    API contracts
 DevTrack.Api/
 ├── Controllers/         API endpoints
+├── Middleware/          components that run on every request
 ├── Models/              domain classes
 ├── Properties/          launch profiles
 ├── DevTrack.Api.http    sample requests
