@@ -1,104 +1,101 @@
-﻿using DevTrack.Api.Models;
+﻿using DevTrack.Api.Exceptions;
+using DevTrack.Api.Models;
+using DevTrack.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DevTrack.Api.Controllers
 {
+    /// Exposes the "projects" resource. It holds no data and no logic: it turns HTTP requests
+    /// into IProjectsService calls and the results into status codes.
     [ApiController]
     [Route("api/[controller]")]
     public class ProjectsController : ControllerBase
     {
-        /// Temporary project store, shared across all requests.
-        private static readonly List<Project> projects =
-        [
-            new Project { Id = 1, Code = "API", Name = "Backend API" },
-            new Project { Id = 2, Code = "WEB", Name = "Client portal" }
-        ];
+        /// Project logic, provided by dependency injection.
+        private readonly IProjectsService projectsService;
 
-        /// Read-only access for other controllers, such as the project check in TicketsController.
-        internal static IReadOnlyList<Project> Projects => projects;
+        private readonly ILogger<ProjectsController> logger;
+
+        /// The controller knows only the interface, not which implementation it receives.
+        public ProjectsController(IProjectsService projectsService, ILogger<ProjectsController> logger)
+        {
+            this.projectsService = projectsService;
+            this.logger = logger;
+        }
 
         /// Returns all projects, or only those whose name contains the search text. GET /api/projects?search=portal
         [HttpGet]
-        public ActionResult<IEnumerable<Project>> GetAll(string? search)
+        public async Task<ActionResult<IEnumerable<Project>>> GetAll(string? search, CancellationToken cancellationToken)
         {
-           
-            if (string.IsNullOrWhiteSpace(search)) 
-            {
-                return Ok(projects);
-            }
-
-            var filteredProjects = projects
-                .Where(p => p.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
-                
-            return Ok(filteredProjects);
+            IReadOnlyList<Project> projects = await projectsService.GetAllAsync(search, cancellationToken);
+            return Ok(projects);
         }
 
-        /// Returns a project, or 404 if it does not exist. GET /api/projects/1 
+        /// Returns a project, or 404 if it does not exist. GET /api/projects/1
         [HttpGet("{id:int}")]
-        public ActionResult<Project> GetById(int id)
+        public async Task<ActionResult<Project>> GetById(int id, CancellationToken cancellationToken)
         {
-            Project? project = projects.FirstOrDefault(p => p.Id == id);
+            Project? project = await projectsService.GetByIdAsync(id, cancellationToken);
             if (project is null)
             {
+                logger.LogInformation("Project {ProjectId} not found", id);
                 return NotFound();
             }
             return Ok(project);
         }
 
-        /// Creates a project and responds 201 with the address of the new resource. POST /api/projects 
+        /// Creates a project and responds 201 with the address of the new resource, or 409 if the code is in use. POST /api/projects
         [HttpPost]
-        public ActionResult<Project> Create(Project newProject)
+        public async Task<ActionResult<Project>> Create(Project newProject, CancellationToken cancellationToken)
         {
-            // Unique code as in the database: a duplicate is a conflict with the current state, not a server error
-            if (projects.Any(p => p.Code == newProject.Code))
+            try
             {
-                return Conflict($"Code '{newProject.Code}' is already in use.");
+                Project created = await projectsService.CreateAsync(newProject, cancellationToken);
+
+                // CreatedAtAction generates the Location header: /api/projects/{id}
+                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
             }
-
-            newProject.Id = projects.Count == 0 ? 1 : projects.Max(p => p.Id) + 1;
-            projects.Add(newProject);
-
-            // CreatedAtAction generates the Location header: /api/projects/{id}
-            return CreatedAtAction(nameof(GetById), new { id = newProject.Id }, newProject);
+            catch (ConflictException ex)
+            {
+                // Temporary: a global error handler will replace this try/catch
+                return Conflict(ex.Message);
+            }
         }
 
-        /// Replaces the code and name of a project, or returns 404 if it does not exist. PUT /api/projects/2
-        [HttpPut("{id:int}")] 
-        public IActionResult Update(int id, Project updatedProject) 
+        /// Replaces the code and name of a project, or returns 404 if it does not exist and 409 if the code is in use. PUT /api/projects/2
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, Project updatedProject, CancellationToken cancellationToken)
         {
-            Project? project = projects.FirstOrDefault(p => p.Id == id);
-            if (project is null)
+            try
             {
-                return NotFound();
-            }
+                bool updated = await projectsService.UpdateAsync(id, updatedProject, cancellationToken);
 
-            if (projects.Any(p => p.Code == updatedProject.Code && p.Id != id))
+                if (!updated)
+                {
+                    return NotFound();
+                }
+
+                return NoContent();
+            }
+            catch (ConflictException ex)
             {
-                return Conflict($"Code '{updatedProject.Code}' is already in use.");
+                // Temporary: same as in Create
+                return Conflict(ex.Message);
             }
-
-            project.Code = updatedProject.Code;
-            project.Name = updatedProject.Name;
-
-            
-            return NoContent();
         }
 
         /// Deletes a project, or returns 404 if it does not exist. DELETE /api/projects/2
         [HttpDelete("{id:int}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            Project? project = projects.FirstOrDefault(p => p.Id == id);
+            bool deleted = await projectsService.DeleteAsync(id, cancellationToken);
 
-            if(project is null) 
+            if (!deleted)
             {
                 return NotFound();
             }
 
-            projects.Remove(project);
-
             return NoContent();
         }
-
     }
 }

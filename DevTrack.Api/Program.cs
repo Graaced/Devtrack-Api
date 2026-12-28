@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using DevTrack.Api.Middleware;
+using DevTrack.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,10 @@ builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddOpenApi();
+
+// One instance for the whole application: the in-memory data must survive between requests
+builder.Services.AddSingleton<IProjectsService, InMemoryProjectsService>();
+builder.Services.AddSingleton<ITicketsService, InMemoryTicketsService>();
 
 var app = builder.Build();
 
