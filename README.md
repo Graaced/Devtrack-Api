@@ -36,8 +36,9 @@ The API address and port are shown in the console at startup and configured in `
 | `DELETE` | `/api/projects/{id}` | Delete a project | `204`, `404` |
 | `GET` | `/api/projects/{id}/tickets` | List the tickets of a project | `200`, `404` if the project does not exist |
 | `GET` | `/api/projects/{id}/tickets?status={status}` | List the tickets of a project with the given status | `200`, with an empty list if nothing matches; `400` if the status is not valid; `404` if the project does not exist |
+| `GET` | `/api/info` | Show the environment name and the maximum page size | `200`, `404` in Production |
 
-Every response includes an `X-Response-Time-Ms` header with the time the server took to produce it, in milliseconds. Requests slower than 500 ms are also logged as warnings.
+Every response includes an `X-Response-Time-Ms` header with the time the server took to produce it, in milliseconds. Requests slower than the configured threshold are also logged as warnings.
 
 The full contract of the ticket endpoints, including the planned ones, is in [docs/tickets-api-contract.md](docs/tickets-api-contract.md).
 
@@ -69,6 +70,18 @@ Location: /api/Projects/3
 
 Sample requests for every endpoint are in `DevTrack.Api/DevTrack.Api.http` and can be run directly from Visual Studio.
 
+## Configuration
+
+Default values are in `appsettings.json`; `appsettings.{Environment}.json` overrides only what changes. Settings are validated at startup: the application does not start with an invalid value.
+
+| Setting | Description | Default | Staging |
+| --- | --- | --- | --- |
+| `DevTrack:EnvironmentName` | Environment label shown by `/api/info` (required) | `Production` | `Test` |
+| `DevTrack:MaxTicketsPerPage` | Maximum page size, from 1 to 200 | `100` | `100` |
+| `Monitoring:SlowRequestThresholdMs` | Slow request threshold in milliseconds | `500` | `200` |
+
+To run with the staging settings, use `--launch-profile staging`. Keep secrets out of these files: in development, use `dotnet user-secrets`.
+
 ## Project structure
 
 ```
@@ -78,6 +91,7 @@ DevTrack.Api/
 ├── Exceptions/          domain errors, such as a conflict with existing data
 ├── Middleware/          components that run on every request
 ├── Models/              domain classes
+├── Options/             typed application settings
 ├── Services/            business logic and data access behind interfaces (in-memory for now)
 ├── Properties/          launch profiles
 ├── DevTrack.Api.http    sample requests

@@ -105,3 +105,6 @@ GET {{host}}/api/projects/1/tickets?page=0
 
 ### Planned: page size over 100, expected 400
 GET {{host}}/api/projects/1/tickets?pageSize=101
+
+### Get the environment information (404 in Production)
+GET {{host}}/api/info
