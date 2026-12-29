@@ -1,4 +1,6 @@
 ﻿using System.Diagnostics;
+using DevTrack.Api.Options;
+using Microsoft.Extensions.Options;
 
 namespace DevTrack.Api.Middleware
 {
@@ -6,19 +8,21 @@ namespace DevTrack.Api.Middleware
     /// Register it early in the pipeline, so it also measures the work of the middleware that follows.
     public class RequestTimingMiddleware
     {
-        /// Duration above which a request is considered slow.
-        private const int SlowRequestThresholdMs = 500;
+        /// Duration in milliseconds above which a request is considered slow, read from the configuration.
+        private readonly int slowRequestThresholdMs;
 
         /// The next middleware in the pipeline.
         private readonly RequestDelegate next;
 
         private readonly ILogger<RequestTimingMiddleware> logger;
 
-        /// Receives the next step of the pipeline and the logger.
-        public RequestTimingMiddleware(RequestDelegate next, ILogger<RequestTimingMiddleware> logger)
+        /// Receives the next step of the pipeline, the logger and the monitoring settings.
+        public RequestTimingMiddleware(RequestDelegate next, ILogger<RequestTimingMiddleware> logger,
+            IOptions<MonitoringOptions> options)
         {
             this.next = next;
             this.logger = logger;
+            slowRequestThresholdMs = options.Value.SlowRequestThresholdMs;
         }
 
         /// Called by ASP.NET Core for every request: writes the X-Response-Time-Ms header and logs slow requests.
@@ -39,7 +43,7 @@ namespace DevTrack.Api.Middleware
 
             // The whole request is done here, body included: this is the complete duration
             TimeSpan totalElapsed = Stopwatch.GetElapsedTime(start);
-            if (totalElapsed.TotalMilliseconds > SlowRequestThresholdMs)
+            if (totalElapsed.TotalMilliseconds > slowRequestThresholdMs)
             {
                 logger.LogWarning("Slow request: {Method} {Path} took {ElapsedMs} ms",
                     context.Request.Method, context.Request.Path, (int)totalElapsed.TotalMilliseconds);

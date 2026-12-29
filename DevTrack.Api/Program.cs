@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using DevTrack.Api.Middleware;
 using DevTrack.Api.Services;
+using DevTrack.Api.Options;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +17,17 @@ builder.Services.AddOpenApi();
 // One instance for the whole application: the in-memory data must survive between requests
 builder.Services.AddSingleton<IProjectsService, InMemoryProjectsService>();
 builder.Services.AddSingleton<ITicketsService, InMemoryTicketsService>();
+
+// Settings are validated at startup: a wrong value stops the application immediately
+builder.Services.AddOptions<DevTrackOptions>()
+    .Bind(builder.Configuration.GetSection(DevTrackOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddOptions<MonitoringOptions>()
+    .Bind(builder.Configuration.GetSection(MonitoringOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 var app = builder.Build();
 
@@ -32,5 +45,15 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Shows testers which environment they are using; not exposed in Production
+if (!app.Environment.IsProduction())
+{
+    app.MapGet("/api/info", (IOptions<DevTrackOptions> options) => new
+    {
+        options.Value.EnvironmentName,
+        options.Value.MaxTicketsPerPage
+    });
+}
 
 app.Run();
